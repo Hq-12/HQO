@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Loli Paradox | CASE EXTENDED</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700&family=Cairo:wght@300;400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #020617;
+            --gold: #c5a059;
+            --gold-dim: #786236;
+            --matrix: #22c55e;
+            --error: #ef4444;
+            --chem-blue: #3b82f6;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-dark);
+            color: #e2e8f0;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+        }
+
+        /* Tech Background */
+        .cyber-grid {
+            position: fixed; inset: 0;
+            background-image: 
+                linear-gradient(rgba(197, 160, 89, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(197, 160, 89, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+        }
+        
+        .scan-line-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.2) 51%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.3;
+        }
+
+        /* Utilities */
+        .tech-font { font-family: 'Share Tech Mono', monospace; }
+        .serif-font { font-family: 'Amiri', serif; }
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 1s ease-in forwards; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+
+        /* Stage 1: Fingerprint */
+        .finger-box {
+            width: 120px; height: 120px; border: 2px dashed var(--gold-dim); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; position: relative; transition: all 0.3s; cursor: pointer;
+        }
+        .finger-box.active { border-color: var(--gold); box-shadow: 0 0 30px rgba(197,160,89,0.3); }
+
+        /* Stage 2: Keypad */
+        .keypad-btn {
+            background: rgba(15, 23, 42, 0.8); border: 1px solid var(--gold-dim); color: var(--gold); font-family: 'Share Tech Mono';
+            font-size: 1.5rem; padding: 15px; border-radius: 8px; transition: all 0.2s;
+        }
+        .keypad-btn:active { background: var(--gold); color: black; transform: scale(0.95); }
+
+        /* NEW Stage: Frequency Slider */
+        input[type=range] {
+            -webkit-appearance: none; width: 100%; background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%;
+            background: var(--gold); cursor: pointer; margin-top: -10px; box-shadow: 0 0 10px var(--gold);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px; cursor: pointer; background: #334155; border-radius: 2px;
+        }
+
+        /* NEW Stage: Chemical Lab */
+        .chemical-btn {
+            border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(5px);
+            transition: all 0.3s; position: relative; overflow: hidden;
+        }
+        .chemical-btn:hover { border-color: var(--chem-blue); box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); }
+        .liquid-fill {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 0%;
+            background: linear-gradient(to top, var(--chem-blue), transparent);
+            transition: height 0.5s ease; opacity: 0.5;
+        }
+
+        /* Stage 3: Mind Palace Quiz */
+        .quiz-btn {
+            background: #1e293b; border: 1px solid #334155; color: #fff; padding: 12px; border-radius: 8px; margin-bottom: 10px;
+            transition: all 0.2s; text-align: right;
+        }
+        .quiz-btn:hover { border-color: var(--gold); background: #334155; }
+        .quiz-btn.correct { background: var(--matrix); border-color: var(--matrix); color: #000; }
+        .quiz-btn.wrong { background: var(--error); border-color: var(--error); opacity: 0.5; }
+
+        /* Stage 4: Evidence Board */
+        .clue-icon {
+            font-size: 3rem; color: #786236; cursor: pointer; transition: all 0.3s;
+            border: 2px dashed transparent; padding: 10px; border-radius: 10px;
+        }
+        .clue-icon:hover { color: var(--gold); }
+        .clue-icon.selected { color: var(--gold); border-color: var(--gold); box-shadow: 0 0 10px rgba(197,160,89,0.5); transform: scale(1.1); }
+        
+        /* Stage 5: Chat */
+        .chat-bubble { max-width: 85%; padding: 12px 16px; margin-bottom: 12px; border-radius: 12px; font-size: 0.95rem; line-height: 1.5; position: relative; }
+        .msg-sh { background: #1e293b; border-right: 4px solid var(--gold); color: #fff; align-self: flex-start; border-top-left-radius: 0; }
+        .msg-jw { background: var(--gold); color: #000; align-self: flex-end; border-left: 4px solid #1e293b; border-top-right-radius: 0; }
+
+        /* Stage 6: Final */
+        .golden-border { border: 4px double var(--gold); box-shadow: 0 0 40px rgba(197, 160, 89, 0.2); }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center h-screen w-screen">
+
+    <div class="cyber-grid"></div>
+    <div class="scan-line-overlay"></div>
+    
+    <div id="youtube-player" class="absolute pointer-events-none opacity-0" style="z-index: -100;"></div>
+
+    <div id="stage-1" class="w-full max-w-md p-8 text-center flex flex-col items-center z-10">
+        <div class="mb-10 opacity-80">
+            <i class="fa-solid fa-user-secret text-6xl text-[var(--gold)] mb-4"></i>
+            <h1 class="text-2xl font-bold tracking-widest tech-font text-white">SHERLOCK SECURE</h1>
+            <p class="text-xs text-[var(--gold)] mt-2">CASE FILE: #L0L1-BDAY-EXT</p>
+        </div>
+
+        <div class="finger-box" id="finger-btn"
+             onmousedown="startScan()" onmouseup="stopScan()" onmouseleave="stopScan()"
+             ontouchstart="startScan()" ontouchend="stopScan()">
+            <i class="fa-solid fa-fingerprint text-5xl text-[var(--gold)] animate-pulse" id="finger-icon"></i>
+            <svg class="absolute top-0 left-0 w-full h-full -rotate-90 pointer-events-none">
+                <circle cx="60" cy="60" r="58" stroke="#334155" stroke-width="2" fill="none"></circle>
+                <circle id="scan-circle" cx="60" cy="60" r="58" stroke="#c5a059" stroke-width="2" fill="none" stroke-dasharray="365" stroke-dashoffset="365" style="transition: stroke-dashoffset 0.1s linear"></circle>
+            </svg>
+        </div>
+
+        <div class="mt-8 h-8">
+            <p id="scan-text" class="text-slate-400 text-sm animate-pulse">اضغطي باستمرار للتحقق من الهوية</p>
+        </div>
+    </div>
+
+    <div id="stage-2" class="hidden w-full max-w-sm p-6 text-center z-10 flex flex-col items-center fade-in">
+        <i class="fa-solid fa-lock text-4xl text-[var(--gold)] mb-4"></i>
+        <h2 class="text-xl text-white mb-2 tech-font">VAULT ACCESS</h2>
+        <p class="text-xs text-slate-400 mb-6">أدخلي رقم شارع شيرلوك هولمز الشهير (3 أرقام)</p>
+        
+        <div class="w-full bg-black border border-[var(--gold)] p-4 mb-6 rounded text-right font-mono text-2xl text-[var(--gold)] tracking-[0.5em] h-16 flex items-center justify-center relative overflow-hidden">
+            <span id="pin-display"></span>
+            <span class="animate-pulse">_</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 w-full">
+            <button onclick="pressKey(1)" class="keypad-btn">1</button>
+            <button onclick="pressKey(2)" class="keypad-btn">2</button>
+            <button onclick="pressKey(3)" class="keypad-btn">3</button>
+            <button onclick="pressKey(4)" class="keypad-btn">4</button>
+            <button onclick="pressKey(5)" class="keypad-btn">5</button>
+            <button onclick="pressKey(6)" class="keypad-btn">6</button>
+            <button onclick="pressKey(7)" class="keypad-btn">7</button>
+            <button onclick="pressKey(8)" class="keypad-btn">8</button>
+            <button onclick="pressKey(9)" class="keypad-btn">9</button>
+            <button onclick="clearPin()" class="keypad-btn text-red-500"><i class="fa-solid fa-xmark"></i></button>
+            <button onclick="pressKey(0)" class="keypad-btn">0</button>
+            <button onclick="checkPin()" class="keypad-btn text-green-500"><i class="fa-solid fa-check"></i></button>
+        </div>
+    </div>
+
+    <div id="stage-freq" class="hidden w-full max-w-md p-8 text-center z-10 fade-in">
+        <i class="fa-solid fa-wave-square text-5xl text-[var(--gold)] mb-6 animate-pulse"></i>
+        <h2 class="text-xl text-white mb-2 tech-font">SIGNAL INTERCEPT</h2>
+        <p class="text-xs text-slate-400 mb-8">اعترضي إشارة موريارتي. حركي المؤشر حتى يستقر التردد.</p>
+
+        <div class="relative w-full h-32 bg-black border border-slate-700 rounded-lg mb-8 overflow-hidden flex items-center justify-center">
+            <div id="wave-visual" class="absolute w-full h-1 bg-[var(--gold)] opacity-50" style="transition: height 0.1s;"></div>
+            <div class="text-3xl font-mono z-10 text-white" id="freq-display">00.0 MHz</div>
+        </div>
+
+        <input type="range" min="0" max="100" value="0" class="w-full mb-8" id="freq-slider" oninput="updateFrequency(this.value)">
+
+        <button id="freq-confirm-btn" onclick="checkFrequency()" disabled class="w-full py-4 bg-slate-800 text-slate-500 font-bold rounded border border-slate-700 transition-all">
+            تثبيت الإشارة
+        </button>
+    </div>
+    
+    <div id="stage-3" class="hidden w-full max-w-md p-8 z-10 fade-in">
+        <h2 class="text-2xl text-[var(--gold)] mb-6 serif-font border-b border-slate-700 pb-2">محاكمة قصر الذاكرة</h2>
+        <p class="text-slate-400 mb-6 text-sm">أجيبي بسرعة على الأسئلة لتأكيد أنكِ أنتِ "الهدف المُراد الاحتفال به".</p>
+        
+        <div id="quiz-container"></div>
+        <p id="quiz-status" class="mt-6 text-center text-red-500"></p>
+        
+        <button id="quiz-next-btn" onclick="nextQuizStage()" class="hidden mt-8 w-full py-3 bg-[var(--matrix)] text-black hover:bg-green-400 transition-colors font-bold uppercase tracking-wider">
+            انتقال لجمع الأدلة
+        </button>
+    </div>
+
+    <div id="stage-4" class="hidden w-full max-w-md p-8 text-center z-10 fade-in">
+        <i class="fa-solid fa-magnifying-glass-location text-5xl text-[var(--gold)] mb-4"></i>
+        <h2 class="text-2xl text-[var(--gold)] mb-2 tech-font">EVIDENCE BOARD</h2>
+        <p class="text-slate-400 mb-6 text-sm">اضغطي على **الأدلة الإيجابية** فقط لتفعيل مفتاح الاحتفال (اثنين فقط)</p>
+
+        <div id="clue-grid" class="grid grid-cols-4 gap-4 justify-items-center">
+            <div data-clue="true" onclick="selectClue(this)" class="clue-icon">
+                <i class="fa-solid fa-gift"></i>
+                <p class="text-xs mt-1">هدية</p>
+            </div>
+            <div data-clue="false" onclick="selectClue(this)" class="clue-icon">
+                <i class="fa-solid fa-skull"></i>
+                <p class="text-xs mt-1">جمجمة</p>
+            </div>
+            <div data-clue="true" onclick="selectClue(this)" class="clue-icon">
+                <i class="fa-solid fa-cake-candles"></i>
+                <p class="text-xs mt-1">كعكة</p>
+            </div>
+            <div data-clue="false" onclick="selectClue(this)" class="clue-icon">
+                <i class="fa-solid fa-bug"></i>
+                <p class="text-xs mt-1">حشرة</p>
+            </div>
+        </div>
+        
+        <div class="mt-8 text-xl tech-font">
+            <span id="clue-counter" class="text-[var(--gold)]">0</span> / 2
+        </div>
+        
+        <button id="clue-next-btn" onclick="startChemistryStage()" class="hidden mt-8 w-full py-3 border border-[var(--gold)] text-[var(--gold)] hover:bg-[var(--gold)] hover:text-black transition-colors font-bold uppercase tracking-wider">
+            التوجه للمختبر
+        </button>
+    </div>
+
+    <div id="stage-chem" class="hidden w-full max-w-md p-8 text-center z-10 fade-in">
+        <i class="fa-solid fa-flask text-5xl text-blue-500 mb-4 animate-bounce"></i>
+        <h2 class="text-xl text-white mb-2 tech-font">THE LAB</h2>
+        <p class="text-xs text-slate-400 mb-6">لقد تركنا رسالة بالحبر السري. اختاري المركب الكيميائي الصحيح لإظهارها.</p>
+
+        <div class="grid grid-cols-1 gap-4 w-full">
+            <button onclick="checkChem('acid')" class="chemical-btn w-full p-4 rounded bg-slate-800 text-slate-300">
+                <div class="flex items-center justify-between z-10 relative">
+                    <span><i class="fa-solid fa-flask-vial mr-2"></i> Hydrochloric Acid</span>
+                    <span class="text-xs text-red-400">DANGER</span>
+                </div>
+            </button>
+            
+            <button onclick="checkChem('serotonin')" class="chemical-btn w-full p-4 rounded bg-slate-800 text-slate-300">
+                <div class="flex items-center justify-between z-10 relative">
+                    <span><i class="fa-solid fa-dna mr-2"></i> Serotonin (C₁₀H₁₂N₂O)</span>
+                    <span class="text-xs text-green-400">HAPPINESS</span>
+                </div>
+                <div id="chem-fill" class="liquid-fill"></div>
+            </button>
+
+            <button onclick="checkChem('poison')" class="chemical-btn w-full p-4 rounded bg-slate-800 text-slate-300">
+                <div class="flex items-center justify-between z-10 relative">
+                    <span><i class="fa-solid fa-skull-crossbones mr-2"></i> Cyanide Trace</span>
+                    <span class="text-xs text-red-400">LETHAL</span>
+                </div>
+            </button>
+        </div>
+        <p id="chem-result" class="mt-4 h-6 text-sm font-bold"></p>
+    </div>
+
+    <div id="stage-5" class="hidden w-full max-w-md h-[90vh] bg-slate-900 flex flex-col z-10 border border-slate-800 shadow-2xl rounded-lg overflow-hidden fade-in">
+        <div class="p-4 bg-slate-800 border-b border-[var(--gold)] flex justify-between items-center z-20">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-slate-950 border border-[var(--gold)] flex items-center justify-center relative">
+                    <i class="fa-solid fa-user-secret text-[var(--gold)]"></i>
+                    <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border border-black"></span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white text-sm">Sherlock Holmes</h3>
+                    <p class="text-[10px] text-[var(--gold)] tech-font animate-pulse">ENCRYPTED CONNECTION...</p>
+                </div>
+            </div>
+            <div class="text-xs text-slate-500">221B</div>
+        </div>
+
+        <div id="chat-box" class="flex-1 p-4 overflow-y-auto flex flex-col gap-2 bg-slate-900/50">
+        </div>
+
+        <div class="p-4 bg-slate-800 border-t border-slate-700 z-30">
+            <button id="decrypt-btn" onclick="nextMessage()" class="w-full bg-[var(--gold)] hover:bg-[#a68546] text-black font-bold py-4 rounded-lg shadow-[0_0_15px_rgba(197,160,89,0.3)] transition-all active:scale-95 flex items-center justify-center gap-2 group">
+                <i class="fa-solid fa-terminal group-hover:rotate-12 transition-transform"></i> 
+                <span>فك تشفير الرسالة التالية</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="stage-6" class="hidden w-full max-w-lg p-6 z-40 text-center relative fade-in">
+        <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none"></canvas>
+        
+        <div class="golden-border p-8 rounded-xl bg-[#0f172a]/95 backdrop-blur relative overflow-hidden">
+            <div class="absolute top-2 left-2 w-8 h-8 border-t-2 border-l-2 border-[var(--gold)]"></div>
+            <div class="absolute top-2 right-2 w-8 h-8 border-t-2 border-r-2 border-[var(--gold)]"></div>
+            <div class="absolute bottom-2 left-2 w-8 h-8 border-b-2 border-l-2 border-[var(--gold)]"></div>
+            <div class="absolute bottom-2 right-2 w-8 h-8 border-b-2 border-r-2 border-[var(--gold)]"></div>
+
+            <div class="mb-6 relative">
+                <i class="fa-solid fa-crown text-6xl text-[var(--gold)] drop-shadow-[0_0_10px_rgba(197,160,89,0.8)] animate-bounce"></i>
+            </div>
+            
+            <h1 class="serif-font text-5xl mb-2 text-transparent bg-clip-text bg-gradient-to-r from-[#bf953f] via-[#fcf6ba] to-[#bf953f]">
+                عيد ميلاد سعيد
+            </h1>
+            <h2 class="text-3xl text-white font-light mb-8 tracking-wide serif-font">يا لولي</h2>
+            
+            <p class="text-slate-300 leading-loose mb-8 text-sm md:text-base px-2 serif-font">
+                "في خضم كل قضايا شارلوك وحروبنا مع موريارتي، يبقى يوم ميلادك هو أهم حدث على الإطلاق. أنا سعيد جداً لوجودك في حياتنا. أتمنى لكِ عاماً مذهلاً ومليئاً بالدفء، مثل الدفء الذي تجلبينه لأجواء 221B."
+                <br><br>
+                <span class="text-[var(--gold)] text-xs block mt-2 font-sans">- المخلص، جون واتسون -</span>
+            </p>
+            
+            <div class="flex gap-3 justify-center">
+                <button onclick="toggleMusic()" class="px-6 py-2 bg-slate-800 text-[var(--gold)] rounded-full text-xs border border-[var(--gold)] hover:bg-[var(--gold)] hover:text-black transition-colors">
+                    <i class="fa-solid fa-music mr-2"></i> الموسيقى
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // ⚙️ الإعدادات (CONFIG)
+        // ==========================================
+        const CONFIG = {
+            targetName: "لولي",
+            correctPin: "221", 
+            musicID: "QUDwL_0UsPY", // Updated ID
+            
+            // أسئلة محاكمة قصر الذاكرة (Stage 3)
+            quizQuestions: [
+                {
+                    question: "وفقاً لتحليل شيرلوك، ما هو أغلى شيء في حياة لولي؟",
+                    options: [
+                        { text: "الاحتفال بعيد ميلادها", correct: true },
+                        { text: "حل القضايا الغامضة", correct: false },
+                        { text: "قراءة الصحف الصباحية", correct: false }
+                    ]
+                },
+                {
+                    question: "ما هي الصفة التي تميزها عن أي شخص آخر في العالم؟",
+                    options: [
+                        { text: "قوة الملاحظة (Deduction)", correct: false },
+                        { text: "الجمال الساحر والذكاء الحاد", correct: true },
+                        { text: "سرعة الكتابة على الآلة الكاتبة", correct: false }
+                    ]
+                },
+                {
+                    question: "ما هي خطتنا اليوم تحديداً؟",
+                    options: [
+                        { text: "الاحتفال بعيد ميلاد لولي!", correct: true },
+                        { text: "مطاردة البروفيسور موريارتي", correct: false },
+                        { text: "تجربة مزيج جديد من المواد الكيميائية", correct: false }
+                    ]
+                }
+            ],
+
+            // سيناريو الشات (Stage 5)
+            chat: [
+                { s: 'jw', t: 'شيرلوك! النظام الأمني يفيد بأن "لولي" اجتازت جميع الاختبارات! الموجات والمواد الكيميائية كلها تطابقت.' },
+                { s: 'sh', t: 'رائع. لقد اخترت مركب السيروتونين بدقة. هذا يثبت أنها تبحث عن السعادة.' },
+                { s: 'jw', t: 'أعتقد أنها تستحق معرفة المحتوى الآن.' },
+                { s: 'sh', t: 'أتفق معك يا واتسون. هذا الاستنتاج كان سهلاً: إنها تستحق الأفضل.' },
+                { s: 'sh', t: 'لننهي هذه القضية الكبرى فوراً.' },
+                { s: 'jw', t: 'سأقوم أنا بالتفعيل هذه المرة. إنها مناسبة شخصية!' }, 
+                { s: 'jw', t: 'تفعيل بروتوكول "السعادة القصوى"... الآن يا لولي!' } 
+            ]
+        };
+
+        // ==========================================
+        // 🕵️‍♂️ منطق اللعبة
+        // ==========================================
+
+        // --- العامة و الموسيقى ---
+        var player;
+        var musicStarted = false;
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScript = document.getElementsByTagName('script')[0];
+        firstScript.parentNode.insertBefore(tag, firstScript);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '0', width: '0', videoId: CONFIG.musicID,
+                playerVars: { playsinline: 1, loop: 1, playlist: CONFIG.musicID, controls: 0 }
+            });
+        }
+        
+        // محاولة تشغيل الموسيقى مع أول تفاعل للمستخدم (لتجاوز حظر المتصفح)
+        function tryPlayMusic() {
+            if(!musicStarted && player && player.playVideo) {
+                player.unMute();
+                player.setVolume(70);
+                player.playVideo();
+                musicStarted = true;
+            }
+        }
+
+        function toggleMusic() {
+            if(!player) return;
+            player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
+        }
+        
+        // --- المرحلة 1: البصمة ---
+        let scanInterval;
+        let scanProgress = 0;
+        const scanCircle = document.getElementById('scan-circle');
+        const scanText = document.getElementById('scan-text');
+        const totalScanOffset = 365;
+        
+        function startScan() {
+            tryPlayMusic(); // Trigger music here
+             document.getElementById('finger-btn').classList.add('active');
+            scanText.innerText = "جاري مسح البصمة... لا تفلتي إصبعك";
+            scanText.classList.remove('animate-pulse');
+            scanText.style.color = "#c5a059";
+            
+            scanInterval = setInterval(() => {
+                scanProgress += 2; 
+                const offset = totalScanOffset - (totalScanOffset * scanProgress / 100);
+                scanCircle.style.strokeDashoffset = offset;
+                
+                if (scanProgress >= 100) {
+                    clearInterval(scanInterval);
+                    finishStage1();
+                }
+            }, 25);
+        }
+
+        function stopScan() {
+             clearInterval(scanInterval);
+            if (scanProgress < 100) {
+                scanProgress = 0;
+                scanCircle.style.strokeDashoffset = totalScanOffset;
+                scanText.innerText = "فشل التحقق! حاولي مرة أخرى";
+                scanText.style.color = "#ef4444";
+                document.getElementById('finger-btn').classList.remove('active');
+                document.getElementById('finger-btn').classList.add('shake');
+                setTimeout(() => document.getElementById('finger-btn').classList.remove('shake'), 500);
+            }
+        }
+
+        function finishStage1() {
+            scanText.innerText = "تم قبول الهوية: " + CONFIG.targetName;
+            scanText.style.color = "#22c55e";
+            setTimeout(() => {
+                document.getElementById('stage-1').classList.add('hidden');
+                document.getElementById('stage-2').classList.remove('hidden');
+            }, 1000);
+        }
+
+        // --- المرحلة 2: القفل ---
+        let currentPin = "";
+        
+        function pressKey(num) {
+            if (currentPin.length < 3) {
+                currentPin += num;
+                updatePinDisplay();
+            }
+        }
+        function clearPin() { currentPin = ""; updatePinDisplay(); }
+        function updatePinDisplay() { document.getElementById('pin-display').innerText = currentPin; }
+        
+        function checkPin() {
+            if (currentPin === CONFIG.correctPin) {
+                document.getElementById('pin-display').style.color = "#22c55e";
+                setTimeout(() => {
+                    document.getElementById('stage-2').classList.add('hidden');
+                    startFrequencyStage(); // الانتقال للمرحلة الجديدة
+                }, 800);
+            } else {
+                currentPin = "";
+                updatePinDisplay();
+                const screen = document.querySelector('#stage-2 .bg-black');
+                screen.classList.add('border-red-500');
+                setTimeout(() => screen.classList.remove('border-red-500'), 500);
+            }
+        }
+
+        // --- المرحلة الجديدة: اعتراض الإشارة (Frequency) ---
+        let targetFreq = 88; // Target value
+        
+        function startFrequencyStage() {
+            document.getElementById('stage-freq').classList.remove('hidden');
+        }
+
+        function updateFrequency(val) {
+            const display = document.getElementById('freq-display');
+            const visual = document.getElementById('wave-visual');
+            const btn = document.getElementById('freq-confirm-btn');
+            
+            // Generate pseudo frequency
+            let mhz = (80 + (val / 5)).toFixed(1); 
+            display.innerText = mhz + " MHz";
+
+            // Wave visuals
+            let intensity = 10 + Math.random() * 20;
+            if (val > 80 && val < 95) {
+                intensity = 50 + Math.random() * 50; // Higher intensity near target
+                display.style.color = "#c5a059";
+            } else {
+                display.style.color = "white";
+            }
+            visual.style.height = intensity + "%";
+
+            // Check if near target (85-91)
+            if (val >= 85 && val <= 91) {
+                btn.disabled = false;
+                btn.classList.replace('bg-slate-800', 'bg-[var(--matrix)]');
+                btn.classList.replace('text-slate-500', 'text-black');
+                display.style.textShadow = "0 0 10px #22c55e";
+                display.style.color = "#22c55e";
+            } else {
+                btn.disabled = true;
+                btn.classList.replace('bg-[var(--matrix)]', 'bg-slate-800');
+                btn.classList.replace('text-black', 'text-slate-500');
+                display.style.textShadow = "none";
+            }
+        }
+
+        function checkFrequency() {
+             document.getElementById('stage-freq').classList.add('hidden');
+             startStage3();
+        }
+
+        // --- المرحلة 3: قصر الذاكرة ---
+        let currentQuizIndex = 0;
+        
+        function startStage3() {
+            document.getElementById('stage-3').classList.remove('hidden');
+            loadQuizQuestion();
+        }
+
+        function loadQuizQuestion() {
+            const container = document.getElementById('quiz-container');
+            const status = document.getElementById('quiz-status');
+            const nextBtn = document.getElementById('quiz-next-btn');
+
+            if (currentQuizIndex >= CONFIG.quizQuestions.length) {
+                status.innerText = "✅ تم التأكيد. عقل لامع!";
+                status.classList.replace('text-red-500', 'text-green-500');
+                nextBtn.classList.remove('hidden');
+                return;
+            }
+
+            const q = CONFIG.quizQuestions[currentQuizIndex];
+            container.innerHTML = `
+                <div class="mb-4 text-white font-bold text-lg">${currentQuizIndex + 1}. ${q.question}</div>
+            `;
+            
+            q.options.forEach((option, index) => {
+                container.innerHTML += `
+                    <button class="quiz-btn w-full block" onclick="answerQuiz(${index}, ${q.options.length})">
+                        ${option.text}
+                    </button>
+                `;
+            });
+            status.innerText = "";
+            nextBtn.classList.add('hidden');
+        }
+
+        function answerQuiz(optionIndex, totalOptions) {
+            const q = CONFIG.quizQuestions[currentQuizIndex];
+            const buttons = document.getElementById('quiz-container').querySelectorAll('.quiz-btn');
+            
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (q.options[optionIndex].correct) {
+                buttons[optionIndex].classList.add('correct');
+                currentQuizIndex++;
+                setTimeout(loadQuizQuestion, 1000);
+            } else {
+                buttons[optionIndex].classList.add('wrong');
+                document.getElementById('quiz-status').innerText = "خطأ في التحليل! يجب أن تعرفي الإجابة الصحيحة عن نفسك!";
+                q.options.forEach((opt, idx) => {
+                    if(opt.correct) buttons[idx].classList.add('correct');
+                });
+                setTimeout(() => {
+                    currentQuizIndex = 0;
+                    loadQuizQuestion();
+                }, 2000);
+            }
+        }
+
+        function nextQuizStage() {
+            document.getElementById('stage-3').classList.add('hidden');
+            startStage4();
+        }
+
+        // --- المرحلة 4: الأدلة ---
+        let selectedClues = 0;
+
+        function startStage4() {
+            document.getElementById('stage-4').classList.remove('hidden');
+            selectedClues = 0;
+            document.getElementById('clue-counter').innerText = 0;
+            document.getElementById('clue-next-btn').classList.add('hidden');
+            document.querySelectorAll('#clue-grid .clue-icon').forEach(el => el.classList.remove('selected'));
+        }
+        
+        function selectClue(element) {
+            const isCorrectClue = element.getAttribute('data-clue') === 'true';
+
+            if (element.classList.contains('selected')) {
+                element.classList.remove('selected');
+                if (isCorrectClue) selectedClues--;
+            } else {
+                element.classList.add('selected');
+                if (isCorrectClue) selectedClues++;
+            }
+
+            document.getElementById('clue-counter').innerText = selectedClues;
+
+            if (selectedClues === 2) {
+                document.getElementById('clue-next-btn').classList.remove('hidden');
+            } else {
+                 document.getElementById('clue-next-btn').classList.add('hidden');
+            }
+        }
+
+        // --- المرحلة الجديدة: المختبر الكيميائي (Lab) ---
+        function startChemistryStage() {
+            document.getElementById('stage-4').classList.add('hidden');
+            document.getElementById('stage-chem').classList.remove('hidden');
+        }
+
+        function checkChem(type) {
+            const resultText = document.getElementById('chem-result');
+            
+            if (type === 'serotonin') {
+                // Success animation
+                document.getElementById('chem-fill').style.height = "100%";
+                resultText.innerText = "تحليل ناجح: هرمون السعادة مطابق!";
+                resultText.style.color = "#22c55e";
+                setTimeout(() => {
+                    document.getElementById('stage-chem').classList.add('hidden');
+                    startStage5(); // Go to Chat
+                }, 1500);
+            } else {
+                // Fail
+                resultText.innerText = "مركب خاطئ! هذا قد يفجر المختبر!";
+                resultText.style.color = "#ef4444";
+                document.getElementById('stage-chem').classList.add('shake');
+                setTimeout(() => document.getElementById('stage-chem').classList.remove('shake'), 500);
+            }
+        }
+
+        // --- المرحلة 5: الشات ---
+        let msgIndex = 0;
+        
+        function startStage5() {
+            document.getElementById('stage-5').classList.remove('hidden');
+        }
+
+        function nextMessage() {
+            if (msgIndex >= CONFIG.chat.length) {
+                finishChat();
+                return;
+            }
+
+            const msgData = CONFIG.chat[msgIndex];
+            const chatBox = document.getElementById('chat-box');
+            const div = document.createElement('div');
+            
+            const isSH = msgData.s === 'sh';
+            div.className = `chat-bubble ${isSH ? 'msg-sh' : 'msg-jw'}`;
+            div.innerHTML = `
+                <strong class="block text-[10px] opacity-50 mb-1 uppercase tracking-wider">${isSH ? 'Sherlock' : 'Watson'}</strong>
+                ${msgData.t}
+            `;
+            
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            msgIndex++;
+
+            if (msgIndex === CONFIG.chat.length) {
+                const btn = document.getElementById('decrypt-btn');
+                btn.innerHTML = '✨ فتح الهدية النهائية ✨';
+                btn.className = "w-full bg-green-500 text-white font-bold py-4 rounded-lg shadow-lg animate-bounce";
+            }
+        }
+
+        function finishChat() {
+            document.getElementById('stage-5').classList.add('hidden');
+            startStage6();
+        }
+
+        // --- المرحلة 6: النهاية ---
+        function startStage6() {
+            document.getElementById('stage-6').classList.remove('hidden');
+            startConfetti();
+        }
+
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            
+            let p = [];
+            const colors = ['#c5a059', '#fff', '#ffd700', '#e2e8f0'];
+            
+            for(let i=0; i<150; i++) {
+                p.push({
+                    x: Math.random()*canvas.width, y: Math.random()*canvas.height - canvas.height,
+                    c: colors[Math.floor(Math.random()*colors.length)],
+                    s: Math.random()*5+2, d: Math.random()*3+2
+                });
+            }
+            
+            function draw() {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                p.forEach((pt, k) => {
+                    pt.y += pt.d;
+                    if(pt.y > canvas.height) pt.y = -10;
+                    ctx.fillStyle = pt.c;
+                    ctx.beginPath(); ctx.arc(pt.x,pt.y,pt.s,0,Math.PI*2); ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+    </script>
+</body>
+</html>
